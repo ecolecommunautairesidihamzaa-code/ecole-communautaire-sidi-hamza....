@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معرض الفيديوهات - المدرسة الجماعاتية سيدي حمزة</title>
+  <meta name="description" content="فيديوهات من أنشطة المدرسة الجماعاتية سيدي حمزة">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22256%22 height=%22256%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎥</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>معرض الفيديوهات</h1>
+    <p>فيديوهات أنشطة المدرسة</p>
+    <button class="dark-toggle" aria-label="تبديل الوضع الليلي">
+      <i class="fas fa-moon"></i>
+    </button>
+  </header>
+
+  <nav>
+    <a href="index.html#home">الرئيسية</a>
+    <a href="index.html#about">من نحن</a>
+    <a href="index.html#activities">الأنشطة</a>
+    <a href="images.html">الصور</a>
+    <a href="videos.html">الفيديوهات</a>
+    <a href="admin.html"><i class="fas fa-cog"></i> إدارة</a>
+    <a href="index.html#contact">تواصل معنا</a>
+  </nav>
+
+  <section class="hero video-hero">
+    <h1>فيديوهاتنا</h1>
+    <p>شاهد أحدث إنجازاتنا</p>
+  </section>
+
+  <section id="videos" class="section">
+    <h2>فيديوهات المدرسة</h2>
+    <div class="video">
+      <!-- Dynamic content loaded by JS -->
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2024 المدرسة الجماعاتية سيدي حمزة. جميع الحقوق محفوظة.</p>
+  </footer>
+
+  <a href="https://wa.me/212673695261?text=مرحبا، أريد التواصل مع المدرسة" class="whatsapp" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <script src="js/interactions.js"></script>
+  <script src="js/videos.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadVideosToSite('#videos .video');
+    });
+  </script>
+</body>
+</html>

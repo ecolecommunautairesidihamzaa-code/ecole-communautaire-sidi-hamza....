@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة - المدرسة الجماعاتية سيدي حمزة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-panel header h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+    }
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .video-item { 
+      background: rgba(255,255,255,0.1); 
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--border-radius); 
+      box-shadow: var(--card-shadow); 
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+    .video-item:hover { transform: translateY(-5px); }
+    .video-upload { 
+      display: flex; 
+      gap: 1rem; 
+      margin-bottom: 1rem; 
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.1);
+      padding: 1.5rem;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    input[type="file"] { 
+      padding: 0.75rem; 
+      border: 2px dashed rgba(59,130,246,0.5); 
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      flex: 1;
+    }
+    input[type="file"]::file-selector-button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    .hidden { display: none; }
+    [data-theme="dark"] .video-item, [data-theme="dark"] .video-upload { 
+      background: rgba(30,41,59,0.8); 
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-panel">
+    <header>
+      <h1><i class="fas fa-cog"></i> لوحة إدارة الفيديوهات</h1>
+      <button class="dark-toggle" aria-label="تبديل الوضع الليلي"><i class="fas fa-moon"></i></button>
+    </header>
+
+    <!-- Login Form -->
+<div class="login-container">
+      <div id="loginForm" class="login-form">
+        <h2><i class="fas fa-shield-alt"></i> تسجيل الدخول الإداري</h2>
+        <div style="position: relative; margin-bottom: 1rem;">
+          <i class="fas fa-lock" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.7); font-size: 1.2rem; z-index: 2; direction: ltr;"></i>
+          <input type="password" id="adminPass" placeholder="أدخل كلمة المرور الإدارية" aria-label="كلمة المرور">
+        </div>
+        <button onclick="login()"><i class="fas fa-sign-in-alt"></i> دخول إلى لوحة التحكم</button>
+
+        <p id="loginError" style="display: none;">❌ كلمة المرور خاطئة! حاول مرة أخرى.</p>
+
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('videos', this)">
+          <i class="fas fa-video"></i> الفيديوهات
+        </button>
+        <button class="admin-tab" onclick="switchTab('photos', this)">
+          <i class="fas fa-images"></i> الصور
+        </button>
+        <button class="admin-tab" onclick="switchTab('emails', this)">
+          <i class="fas fa-envelope"></i> الرسائل
+        </button>
+      </div>
+      
+      <div id="emailsSection" class="admin-section">
+        <h3>رسائل التواصل</h3>
+        <div id="emailsGrid" class="emails-grid"></div>
+        <button onclick="clearAllEmails()" style="background: #ef4444; margin: 1rem 0; padding: 0.75rem 1.5rem; border: none; color: white; border-radius: 8px; cursor: pointer;">حذف الكل <i class="fas fa-trash"></i></button>
+      </div>
+
+
+
+      <div id="videosSection" class="admin-section active">
+        <div class="video-upload">
+          <input type="file" id="videoFile" accept="video/*" multiple>
+          <button onclick="uploadVideos()">رفع فيديوهات جديدة <i class="fas fa-upload"></i></button>
+        </div>
+        <h3>الفيديوهات الحالية</h3>
+        <div id="videosGrid" class="videos-grid"></div>
+      </div>
+
+      <div id="photosSection" class="admin-section">
+        <div class="video-upload">
+          <input type="file" id="photoFile" accept="image/*" multiple>
+          <button onclick="uploadPhotos()">رفع صور جديدة <i class="fas fa-upload"></i></button>
+        </div>
+        <h3>الصور الحالية</h3>
+        <div id="photosGrid" class="photos-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+
+const ADMIN_PASSWORD = 'imrane@2009'; // كلمة المرور الإدارية
+    let videos = JSON.parse(localStorage.getItem('schoolVideos')) || [];
+    let photos = JSON.parse(localStorage.getItem('schoolPhotos')) || [];
+
+
+    function login() {
+      const pass = document.getElementById('adminPass').value;
+      const loginForm = document.querySelector('.login-form');
+      const errorMsg = document.getElementById('loginError');
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        loadVideos();
+        loadPhotos();
+        switchTab('videos');
+        errorMsg.style.display = 'none';
+        loginForm.classList.remove('login-shake');
+      } else {
+        errorMsg.textContent = '❌ كلمة المرور خاطئة! حاول مرة أخرى.';
+        errorMsg.style.display = 'block';
+        loginForm.classList.add('login-shake');
+        document.getElementById('adminPass').focus();
+      }
+    }
+
+
+
+function switchTab(tab, btn) {
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.admin-section').forEach(sec => sec.classList.remove('active'));
+      
+      btn.classList.add('active');
+      document.getElementById(tab + 'Section').classList.add('active');
+      
+      if (tab === 'videos') loadVideos();
+      else if (tab === 'photos') loadPhotos();
+      else if (tab === 'emails') loadEmails();
+    }
+
+    let emails = JSON.parse(localStorage.getItem('contactMessages')) || [];
+
+    function loadEmails() {
+      const grid = document.getElementById('emailsGrid');
+      if (emails.length === 0) {
+        grid.innerHTML = '<div class="no-emails"><i class="fas fa-inbox" style="font-size: 4rem; color: rgba(255,255,255,0.3); margin-bottom: 1rem;"></i><p>لا توجد رسائل حالياً</p></div>';
+        return;
+      }
+      
+      grid.innerHTML = emails.map((email, index) => `
+        <div class="email-item ${email.read ? 'read' : ''}" onclick="markRead(${index})">
+          <button class="delete-email" onclick="deleteEmail(event, ${index})" title="حذف الرسالة">
+            <i class="fas fa-trash"></i>
+          </button>
+          <div class="email-header">
+            <div class="email-from">${email.name} <${email.email}></div>
+            <div class="email-time">${email.timestamp}</div>
+          </div>
+          <div class="email-subject">رسالة جديدة</div>
+          <div class="email-message">${email.message.substring(0, 200)}${email.message.length > 200 ? '...' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function markRead(index) {
+      emails[index].read = true;
+      localStorage.setItem('contactMessages', JSON.stringify(emails));
+      loadEmails();
+    }
+
+    function deleteEmail(event, index) {
+      event.stopPropagation();
+      if (confirm('حذف هذه الرسالة؟')) {
+        emails.splice(index, 1);
+        localStorage.setItem('contactMessages', JSON.stringify(emails));
+        loadEmails();
+      }
+    }
+
+    function clearAllEmails() {
+      if (confirm('حذف جميع الرسائل؟')) {
+        localStorage.removeItem('contactMessages');
+        emails = [];
+        loadEmails();
+      }
+    }
+
+
+
+    function logout() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminPass').value = '';
+      document.getElementById('loginError').style.display = 'none';
+    }
+
+
+    function loadVideos() {
+      const grid = document.getElementById('videosGrid');
+      grid.innerHTML = videos.map((video, index) => `
+        <div class="video-item">
+          <video src="${video.path}" controls width="100%" style="border-radius: 8px;"></video>
+
+          <div style="margin-top: 0.5rem;">
+            <input type="text" value="${video.title || 'فيديو ' + (index+1)}" onchange="updateTitleVideos(${index}, this.value)" placeholder="عنوان الفيديو">
+            <button onclick="deleteVideo(${index})" class="delete-btn" title="حذف الفيديو"><i class="fas fa-trash"></i></button>
+          </div>
+
+        </div>
+      `).join('');
+    }
+
+    function loadPhotos() {
+      const grid = document.getElementById('photosGrid');
+      if (photos.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: rgba(255,255,255,0.7); padding: 2rem;">لا توجد صور حالياً. قم برفع الصور من خلال لوحة الإدارة.</p>';
+        return;
+      }
+      grid.innerHTML = photos.map((photo, index) => `
+        <div class="photo-item">
+          <button class="delete-btn" onclick="deletePhoto(${index})" title="حذف الصورة">
+            <i class="fas fa-trash"></i>
+          </button>
+          <img src="${photo.path}" alt="${photo.title || 'صورة ' + (index+1)}" onclick="viewPhoto(${index})">
+          <input type="text" class="title-input" value="${photo.title || 'صورة ' + (index+1)}" onchange="updatePhotoTitle(${index}, this.value)" placeholder="عنوان الصورة">
+        </div>
+      `).join('');
+    }
+
+    function uploadPhotos() {
+      const files = document.getElementById('photoFile').files;
+      if (files.length === 0) return alert('اختر صور');
+      
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          photos.push({ path: e.target.result, title: file.name });
+          localStorage.setItem('schoolPhotos', JSON.stringify(photos));
+          loadPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('photoFile').value = '';
+    }
+
+    function updatePhotoTitle(index, title) {
+      photos[index].title = title;
+      localStorage.setItem('schoolPhotos', JSON.stringify(photos));
+    }
+
+    function deletePhoto(index) {
+      if (confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+        photos.splice(index, 1);
+        localStorage.setItem('schoolPhotos', JSON.stringify(photos));
+        loadPhotos();
+      }
+    }
+
+    function viewPhoto(index) {
+      const img = photos[index].path;
+      const lightbox = document.createElement('div');
+      lightbox.innerHTML = `
+        <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem;">
+          <button onclick="this.parentElement.remove()" style="position:absolute;top:2rem;left:2rem;background:#ef4444;color:white;border:none;padding:1rem;border-radius:50%;cursor:pointer;font-size:1.5rem;">&times;</button>
+          <img src="${img}" style="max-width:90%;max-height:90%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+        </div>
+      `;
+      document.body.appendChild(lightbox);
+    }
+
+
+    function uploadVideos() {
+      const files = document.getElementById('videoFile').files;
+      if (files.length === 0) return alert('اختر فيديوهات');
+
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          videos.push({ path: e.target.result, title: file.name });
+          localStorage.setItem('schoolVideos', JSON.stringify(videos));
+          loadVideos();
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('videoFile').value = '';
+    }
+
+
+    function updateTitleVideos(index, title) {
+      videos[index].title = title;
+      localStorage.setItem('schoolVideos', JSON.stringify(videos));
+    }
+
+
+    function deleteVideo(index) {
+      videos.splice(index, 1);
+      localStorage.setItem('schoolVideos', JSON.stringify(videos));
+      loadVideos();
+    }
+
+    // Dark Mode (shared with main site)
+    const darkToggle = document.querySelector('.dark-toggle');
+    const body = document.body;
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark') body.setAttribute('data-theme', 'dark');
+
+    darkToggle.addEventListener('click', () => {
+      body.toggleAttribute('data-theme');
+      localStorage.setItem('theme', body.hasAttribute('data-theme') ? 'dark' : 'light');
+    });
+
+    // Enter key login
+    document.getElementById('adminPass').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>
+
